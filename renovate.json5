@@ -21,24 +21,20 @@
   "platformAutomerge": false,
   "reviewersFromCodeOwners": false,
   // =========================================================================
-  // Regex Manager: Sync vaultwarden/config.yaml version with Docker tags
+  // Track the Vaultwarden image tag in the Dockerfile.
   // =========================================================================
-  // Matches the `version: "X.Y.Z"` field in the add-on config and treats it
-  // as the vaultwarden/server Docker tag. When a new vaultwarden release is
-  // published, Renovate creates a PR updating this version.
-  //
-  // The HA add-on builder passes this version as BUILD_VERSION to the
-  // Dockerfile at build time, so config.yaml is the single source of truth.
+  // The package rule below also bumps the independent add-on version.
   // =========================================================================
-  "regexManagers": [
+  "customManagers": [
     {
+      "customType": "regex",
       "description": [
         "Update VAULTWARDEN_VERSION in vaultwarden/Dockerfile to match",
         "the latest vaultwarden/server Docker image tag."
       ],
-      "fileMatch": ["^vaultwarden/Dockerfile$"],
+      "managerFilePatterns": ["/^vaultwarden\\/Dockerfile$/"],
       "matchStrings": [
-        "^ARG VAULTWARDEN_VERSION=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"$"
+        "(?:^|\\n)ARG VAULTWARDEN_VERSION=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"(?:\\r?\\n|$)"
       ],
       "depNameTemplate": "vaultwarden/server",
       "datasourceTemplate": "docker",
@@ -50,8 +46,14 @@
   // =========================================================================
   "packageRules": [
     {
+      "description": "The custom manager tracks the Vaultwarden Dockerfile",
+      "matchManagers": ["dockerfile"],
+      "matchFileNames": ["vaultwarden/Dockerfile"],
+      "enabled": false
+    },
+    {
       "description": "Vaultwarden add-on version updates — PR with release notes",
-      "matchManagers": ["regex"],
+      "matchManagers": ["custom.regex"],
       "matchDepNames": ["vaultwarden/server"],
       "labels": ["vaultwarden", "version-update"],
       "commitMessagePrefix": "⬆️",
@@ -61,11 +63,18 @@
         "This PR updates Vaultwarden to version **v{{newVersion}}**.",
         "",
         "### Release Notes",
-        "See the [Vaultwarden Releases]",
-        "(https://github.com/dani-garcia/vaultwarden/releases/tag/v{{newVersion}})",
+        "See the [Vaultwarden release notes](https://github.com/dani-garcia/vaultwarden/releases/tag/v{{newVersion}})",
         "for details."
       ],
       "groupName": null,
+      "bumpVersions": [
+        {
+          "name": "Increment the Home Assistant add-on version",
+          "filePatterns": ["vaultwarden/config.yaml"],
+          "matchStrings": ["(?:^|\\n)version: \\\"(?<version>\\d+\\.\\d+)\\\""],
+          "bumpType": "minor"
+        }
+      ],
       "separateMultipleMinor": false
     }
   ],

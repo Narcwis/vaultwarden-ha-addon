@@ -16,7 +16,7 @@ This add-on:
 - Pulls the official [vaultwarden/server](https://hub.docker.com/r/vaultwarden/server) Docker image
 - Runs on the Home Assistant supervisor
 - Supports all architectures (amd64, aarch64, armv7, armhf, i386)
-- Automatically stays up-to-date via Renovate bot
+- Uses Renovate to propose Vaultwarden updates for manual review
 
 ## Installation
 
@@ -39,7 +39,7 @@ This add-on:
 
 | Version | |
 |---------|-|
-| Addon | 1.4 |
+| Addon | 1.10 |
 | Vaultwarden | 1.37.0 |
 
 | Option | Default | Description |
@@ -57,13 +57,13 @@ This add-on:
 vaultwarden-ha-addon/
 ├── vaultwarden/          # Add-on definition
 │   ├── config.yaml       # Add-on configuration
-│   ├── Dockerfile        # Multi-stage Docker build
+│   ├── Dockerfile        # Uses the official Vaultwarden image
 │   ├── rootfs/           # Root filesystem overlay
 │   └── CHANGELOG.md      # Per-add-on changelog
 ├── .github/
-│   ├── renovate.json5    # Renovate bot config
 │   └── workflows/
 │       └── renovate.yml  # Scheduled Renovate workflow
+├── renovate.json5        # Renovate bot config
 ├── repository.yaml       # HA repository manifest
 ├── LICENSE
 └── README.md
@@ -71,11 +71,11 @@ vaultwarden-ha-addon/
 
 ### How Updates Work
 
-This repository uses [Renovate](https://docs.renovatebot.com/) to automatically keep the add-on version in sync with the official [vaultwarden/server](https://hub.docker.com/r/vaultwarden/server) Docker image tags.
+The scheduled [Renovate](https://docs.renovatebot.com/) workflow checks the official [vaultwarden/server](https://hub.docker.com/r/vaultwarden/server) image for new releases every day.
 
-When a new Vaultwarden version is released (e.g., `v1.34.0`), Renovate creates a PR that:
-- Updates the `version` field in `vaultwarden/config.yaml`
-- Updates `BUILD_VERSION` in `vaultwarden/Dockerfile`
+When a new Vaultwarden release is available, Renovate opens a pull request that updates `VAULTWARDEN_VERSION` in the Dockerfile and increments the independent add-on `version` in `vaultwarden/config.yaml`. Review and merge the pull request manually. Home Assistant can then offer the new add-on version; installations with the add-on's auto-update option enabled can install it automatically.
+
+In GitHub, enable **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**. The workflow can also be run manually from **Actions → Renovate → Run workflow**. Pull requests created with `GITHUB_TOKEN` may require manual approval for their workflows to run.
 
 ## License
 
