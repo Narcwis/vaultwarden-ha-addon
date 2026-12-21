@@ -58,7 +58,6 @@
       "labels": ["vaultwarden", "version-update"],
       "commitMessagePrefix": "⬆️",
       "commitMessageTopic": "Vaultwarden to v{{newVersion}}",
-      "prTitle": "⬆️ Update Vaultwarden to v{{newVersion}}",
       "prBodyNotes": [
         "This PR updates Vaultwarden to version **v{{newVersion}}**.",
         "",

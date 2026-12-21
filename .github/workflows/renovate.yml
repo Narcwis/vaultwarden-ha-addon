@@ -49,6 +49,7 @@ jobs:
         uses: renovatebot/github-action@v41.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          renovate-version: 44.250.0
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
           RENOVATE_REPOSITORIES: ${{ github.repository }}
