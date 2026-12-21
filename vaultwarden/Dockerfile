@@ -7,7 +7,7 @@
 # =============================================================================
 
 # renovate: datasource=docker depName=vaultwarden/server versioning=docker
-ARG VAULTWARDEN_VERSION="1.37.0"
+ARG VAULTWARDEN_VERSION="1.38.0"
 FROM vaultwarden/server:${VAULTWARDEN_VERSION}
 
 # Copy entrypoint wrapper
