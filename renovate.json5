@@ -1,87 +1,100 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "docker:pinDigests",
-    "group:all"
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    'docker:pinDigests',
+    'group:all',
   ],
-  "labels": ["dependencies", "renovate"],
-  "schedule": ["before 6am every day"],
-  "timezone": "UTC",
-  "automerge": false,
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "🤖 Renovate Dependency Dashboard",
-  "prCreation": "immediate",
-  "prConcurrentLimit": 3,
-  "recreateWhen": "auto",
-  "rebaseWhen": "conflicted",
-  "commitMessagePrefix": "⬆️",
-  "commitMessageAction": "Update",
-  "commitMessageTopic": "{{depName}}",
-  "platformAutomerge": false,
-  "reviewersFromCodeOwners": false,
-  // =========================================================================
-  // Track the Vaultwarden image tag in the Dockerfile.
-  // =========================================================================
-  // The package rule below also bumps the independent add-on version.
-  // =========================================================================
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": [
-        "Update VAULTWARDEN_VERSION in vaultwarden/Dockerfile to match",
-        "the latest vaultwarden/server Docker image tag."
-      ],
-      "managerFilePatterns": ["/^vaultwarden\\/Dockerfile$/"],
-      "matchStrings": [
-        "(?:^|\\n)ARG VAULTWARDEN_VERSION=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"(?:\\r?\\n|$)"
-      ],
-      "depNameTemplate": "vaultwarden/server",
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "semver"
-    }
+  labels: [
+    'dependencies',
+    'renovate',
   ],
-  // =========================================================================
-  // Package Rules
-  // =========================================================================
-  "packageRules": [
+  schedule: [
+    'before 6am',
+  ],
+  timezone: 'UTC',
+  automerge: false,
+  dependencyDashboard: {
+    enabled: true,
+    title: '🤖 Renovate Dependency Dashboard',
+  },
+  prCreation: 'immediate',
+  prConcurrentLimit: 3,
+  recreateWhen: 'auto',
+  rebaseWhen: 'conflicted',
+  commitMessagePrefix: '⬆️',
+  commitMessageAction: 'Update',
+  commitMessageTopic: '{{depName}}',
+  platformAutomerge: false,
+  reviewersFromCodeOwners: false,
+  customManagers: [
     {
-      "description": "The custom manager tracks the Vaultwarden Dockerfile",
-      "matchManagers": ["dockerfile"],
-      "matchFileNames": ["vaultwarden/Dockerfile"],
-      "enabled": false
+      customType: 'regex',
+      description: [
+        'Update VAULTWARDEN_VERSION in vaultwarden/Dockerfile to match',
+        'the latest vaultwarden/server Docker image tag.',
+      ],
+      managerFilePatterns: [
+        '/^vaultwarden\\/Dockerfile$/',
+      ],
+      matchStrings: [
+        '(?:^|\\n)ARG VAULTWARDEN_VERSION="(?<currentValue>\\d+\\.\\d+\\.\\d+)"(?:\\r?\\n|$)',
+      ],
+      depNameTemplate: 'vaultwarden/server',
+      datasourceTemplate: 'docker',
+      versioningTemplate: 'semver',
+    },
+  ],
+  packageRules: [
+    {
+      description: 'The custom manager tracks the Vaultwarden Dockerfile',
+      matchManagers: [
+        'dockerfile',
+      ],
+      matchFileNames: [
+        'vaultwarden/Dockerfile',
+      ],
+      enabled: false,
     },
     {
-      "description": "Vaultwarden add-on version updates — PR with release notes",
-      "matchManagers": ["custom.regex"],
-      "matchDepNames": ["vaultwarden/server"],
-      "labels": ["vaultwarden", "version-update"],
-      "commitMessagePrefix": "⬆️",
-      "commitMessageTopic": "Vaultwarden to v{{newVersion}}",
-      "prBodyNotes": [
-        "This PR updates Vaultwarden to version **v{{newVersion}}**.",
-        "",
-        "### Release Notes",
-        "See the [Vaultwarden release notes](https://github.com/dani-garcia/vaultwarden/releases/tag/v{{newVersion}})",
-        "for details."
+      description: 'Vaultwarden add-on version updates — PR with release notes',
+      matchManagers: [
+        'custom.regex',
       ],
-      "groupName": null,
-      "bumpVersions": [
+      matchDepNames: [
+        'vaultwarden/server',
+      ],
+      labels: [
+        'vaultwarden',
+        'version-update',
+      ],
+      commitMessagePrefix: '⬆️',
+      commitMessageTopic: 'Vaultwarden to v{{newVersion}}',
+      prBodyNotes: [
+        'This PR updates Vaultwarden to version **v{{newVersion}}**.',
+        '',
+        '### Release Notes',
+        'See the [Vaultwarden release notes](https://github.com/dani-garcia/vaultwarden/releases/tag/v{{newVersion}})',
+        'for details.',
+      ],
+      groupName: null,
+      bumpVersions: [
         {
-          "name": "Increment the Home Assistant add-on version",
-          "filePatterns": ["vaultwarden/config.yaml"],
-          "matchStrings": ["(?:^|\\n)version: \\\"(?<version>\\d+\\.\\d+)\\\""],
-          "bumpType": "minor"
-        }
+          name: 'Increment the Home Assistant add-on version',
+          filePatterns: [
+            'vaultwarden/config.yaml',
+          ],
+          matchStrings: [
+            '(?:^|\\n)version: \\"(?<version>\\d+\\.\\d+)\\"',
+          ],
+          bumpType: 'minor',
+        },
       ],
-      "separateMultipleMinor": false
-    }
+      separateMultipleMinor: false,
+    },
   ],
-  // =========================================================================
-  // Ignore files we don't want Renovate touching
-  // =========================================================================
-  "ignorePaths": [
-    "**/node_modules/**",
-    "**/bower_components/**"
-  ]
+  ignorePaths: [
+    '**/node_modules/**',
+    '**/bower_components/**',
+  ],
 }
