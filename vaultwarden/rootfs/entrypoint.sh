@@ -29,7 +29,45 @@ if [ -f "${OPTIONS_FILE}" ]; then
     [ -n "${SIGNUPS_ALLOWED}" ] && export SIGNUPS_ALLOWED="${SIGNUPS_ALLOWED}"
     [ -n "${DOMAIN}" ] && export DOMAIN="${DOMAIN}"
 
-    if [ -n "${ADMIN_TOKEN}" ] && [ "${DISABLE_ADMIN}" != "true" ]; then
+    CONFIG_SOURCE="${CONFIG_FILE:-/data/config.json}"
+    # Saved Vaultwarden settings override environment variables. Remove the
+    # signup override so the add-on switch controls registration after restart.
+    if [ -n "${SIGNUPS_ALLOWED}" ] && [ -f "${CONFIG_SOURCE}" ]; then
+        umask 077
+        CONFIG_TEMP=$(mktemp "${CONFIG_SOURCE}.XXXXXX") || exit 1
+        if ! cp -p "${CONFIG_SOURCE}" "${CONFIG_TEMP}" ||
+            ! awk -v remove_signups=1 -f /filter-admin-config.awk "${CONFIG_SOURCE}" > "${CONFIG_TEMP}"; then
+            rm -f "${CONFIG_TEMP}"
+            echo "Unable to apply signup setting: invalid saved configuration" >&2
+            exit 1
+        fi
+        if cmp -s "${CONFIG_SOURCE}" "${CONFIG_TEMP}"; then
+            rm -f "${CONFIG_TEMP}"
+        elif ! mv -f "${CONFIG_TEMP}" "${CONFIG_SOURCE}"; then
+            rm -f "${CONFIG_TEMP}"
+            echo "Unable to update saved Vaultwarden configuration" >&2
+            exit 1
+        fi
+    fi
+
+    if [ "${DISABLE_ADMIN}" = "true" ]; then
+        # Also prevent a .env file from restoring either setting.
+        export ADMIN_TOKEN="" DISABLE_ADMIN_TOKEN="false"
+        # Vaultwarden's saved settings override environment variables. Use a
+        # filtered copy so the original settings are restored when re-enabled.
+        CONFIG_COPY="/tmp/vaultwarden-addon-config.json"
+        umask 077
+        if [ -f "${CONFIG_SOURCE}" ]; then
+            if ! awk -v remove_admin=1 -f /filter-admin-config.awk "${CONFIG_SOURCE}" > "${CONFIG_COPY}"; then
+                echo "Unable to disable the admin panel: invalid saved configuration" >&2
+                exit 1
+            fi
+        else
+            printf '{}\n' > "${CONFIG_COPY}" || exit 1
+        fi
+        CONFIG_FILE="${CONFIG_COPY}"
+        export CONFIG_FILE
+    elif [ -n "${ADMIN_TOKEN}" ]; then
         export ADMIN_TOKEN="${ADMIN_TOKEN}"
     fi
 fi

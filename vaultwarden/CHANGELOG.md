@@ -1,5 +1,10 @@
 # Changelog — Vaultwarden Add-on
 
+## [1.12]
+
+- Fixed disabling the admin panel when Vaultwarden has saved admin settings.
+- Fixed the signup switch being overridden by saved Vaultwarden settings after restart.
+
 ## [1.10] — 2026-07-25
 
 - Fixed data path — explicitly set `DATA_FOLDER=/data` so vaultwarden reads existing DB at `/data/db.sqlite3`
